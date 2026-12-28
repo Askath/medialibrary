@@ -52,3 +52,16 @@ test "book progress renders from stored page counts" {
     assert card(m).contains("150 / 400 pages")
     assert card(m).contains("37.5%")
 }
+
+test "template text and attribute slots are escaped without double escaping" {
+    let m = blank("book",false)
+    m.title = "<img onerror=\"bad\"> & {{notes}}"
+    m.notes = "</textarea><script>alert(1)</script>"
+    let html = card(m)
+    assert html.contains("&lt;img onerror=&quot;bad&quot;&gt; &amp; {{notes}}")
+    assert !html.contains("<img")
+    assert !html.contains("<script>")
+    let form = editor(m)
+    assert form.contains("value=\"&lt;img onerror=&quot;bad&quot;&gt; &amp; {{notes}}\"")
+    assert form.contains("&lt;/textarea&gt;&lt;script&gt;")
+}

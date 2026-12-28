@@ -4,3 +4,5 @@
 **/dist
 blood/build
 blood/.blood
+
+blood/templates.generated.blood

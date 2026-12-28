@@ -29,6 +29,8 @@ try {
   assert.match(await request('/?edit='+book.id),/value="400"/);
   assert.match(await request('/?view=import'),/Import valid rows/);
   assert.match(await request('/static/raven.css'),/--raven-primary/);
+  assert.match(await request('/static/styles/library.css'),/media-grid/);
+  assert.match(await request('/static/styles/editor.css'),/progress-fields/);
   assert.match(await request('/static/client.js'),/import-confirm/);
   await request('/api/media/'+game.id,{kind:'game',title:'Updated game'},'PUT');
   assert.match(await request('/?view=game'),/Updated game/);
@@ -42,6 +44,8 @@ try {
     try {
       const page = await browser.newPage();
       await page.goto(base+'/?view=book');
+      assert.equal(await page.locator('.media-grid').evaluate(el => getComputedStyle(el).display),'grid');
+      assert.equal(await page.locator('.workspace-body').evaluate(el => getComputedStyle(el).display),'grid');
       await page.getByRole('button',{name:'+ Add media'}).click();
       await page.locator('#editor input[name=title]').fill('Browser Book');
       await page.locator('#editor input[name=pages]').fill('200');

@@ -22,6 +22,7 @@ From the repository root:
 npm ci --prefix frontend
 cd blood
 mkdir -p build
+node scripts/templates.mjs
 blood check
 blood test --engine vm
 blood lint
@@ -49,3 +50,16 @@ Use the same templates in the [root README](../README.md) for all three media ty
 ## Tests
 
 After building and installing the backend dependencies (`npm ci --prefix backend` from the root), run `node scripts/smoke.mjs` from `blood/` for an isolated PGlite-backed API/renderer smoke test. It starts its own servers on 3000/8081; stop local instances on those ports first. Set `BROWSER_TEST=1` after installing Chromium with Playwright to also exercise the browser forms, theme, and CSV preview/import.
+
+## Components and templates
+
+The editable HTML lives in `templates/{shell,library,editor,import,raven}/`.
+Each Blood component prepares typed data and calls a corresponding generated template
+function. `node scripts/templates.mjs` compiles the HTML templates to Blood source
+(`templates.generated.blood`, ignored by Git) before typechecking, tests or build.
+Run it again after changing HTML. Ordinary `{{slot}}` placeholders are HTML-escaped
+by default. Use `{{{slot}}}` only for already-rendered component fragments or fixed
+attribute flags, never user-provided strings. No runtime templating dependency is needed.
+
+CSS is organized by feature in `web/styles/` and loaded from `web/app.css`.
+The original Raven CSS and fonts remain unchanged.

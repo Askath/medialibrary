@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}} · MediaLibrary</title>
+  <link rel="stylesheet" href="/static/raven.css">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/client.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="rv-workspace workspace">
+    <header class="rv-glass toolbar">
+      <a class="brand" href="/"><span class="brand-mark">◈</span> MediaLibrary</a>
+      <label class="theme-label">Appearance
+        <select id="theme" class="rv-input">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+    </header>
+    <div class="workspace-body">
+      <aside class="rv-paper rv-frosted sidebar">
+        <nav aria-label="Library navigation">
+          <section class="nav-group">
+            <h2>Library</h2>
+            {{{library_nav}}}
+          </section>
+          <section class="nav-group">
+            <h2>Collection</h2>
+            {{{collection_nav}}}
+          </section>
+        </nav>
+      </aside>
+      <main id="main" class="rv-paper rv-solid content">
+        <header class="page-heading">
+          <h1>{{title}}</h1>
+          {{{add_action}}}
+        </header>
+        {{{alert}}}
+        {{{content}}}
+      </main>
+    </div>
+  </div>
+</body>
+</html>

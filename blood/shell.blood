@@ -1,0 +1,21 @@
+namespace medialibrary
+
+fn render(p: Page) -> str {
+    let title = if p.view == "open" { "Open backlog" } else if p.view == "book" { "Books" } else if p.view == "film" { "Films" } else if p.view == "game" { "Games" } else if p.view == "series" { "Series" } else if p.view == "wishlist" { "Shopping list" } else if p.view == "import" { "Import CSV" } else { "All media" }
+    let library_nav = ""
+    library_nav.push(nav("all",p.view,"All media","▤"))
+    library_nav.push(nav("open",p.view,"Open backlog","◷"))
+    library_nav.push(nav("book",p.view,"Books","▥"))
+    library_nav.push(nav("film",p.view,"Films","▷"))
+    library_nav.push(nav("game",p.view,"Games","◇"))
+    let collection_nav = ""
+    collection_nav.push(nav("series",p.view,"Series","▧"))
+    collection_nav.push(nav("wishlist",p.view,"Shopping list","♡"))
+    collection_nav.push(nav("import",p.view,"Import CSV","↓"))
+    tpl_shell(TplShell {
+        title, library_nav, collection_nav,
+        add_action: if p.view == "import" { "" } else { tpl_add_action() },
+        alert: if p.error.is_empty() { "" } else { tpl_alert(TplAlert { message: p.error.clone() }) },
+        content: if p.view == "import" { import_page() } else { library_page(p) }
+    })
+}

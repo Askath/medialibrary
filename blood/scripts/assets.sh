@@ -11,4 +11,5 @@ for font in dm-sans cormorant-garamond; do
   cp "$fonts/$font/files/"*.woff2 "build/static/$font/files/"
 done
 cp web/app.css build/static/app.css
+cp -R web/styles build/static/styles
 ../frontend/node_modules/.bin/esbuild web/client.ts --bundle --platform=browser --format=iife --outfile=build/static/client.js

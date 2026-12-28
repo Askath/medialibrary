@@ -1,0 +1,2 @@
+.preview-table{width:100%;border-collapse:collapse}.preview-table td,.preview-table th{border-bottom:1px solid var(--raven-border);padding:.5rem;text-align:left;overflow-wrap:anywhere}
+#preview{overflow:auto;max-height:28rem}

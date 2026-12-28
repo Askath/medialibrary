@@ -12,7 +12,7 @@ RUN npm ci --prefix frontend
 COPY frontend/src frontend/src
 COPY blood blood
 WORKDIR /app/blood
-RUN mkdir -p build && blood check && blood test --engine vm && blood build -o build/renderer && bash scripts/assets.sh
+RUN mkdir -p build && node scripts/templates.mjs && blood check && blood test --engine vm && blood build -o build/renderer && bash scripts/assets.sh
 FROM node:24-trixie-slim
 WORKDIR /app/blood
 COPY --from=build /app/blood/build ./build

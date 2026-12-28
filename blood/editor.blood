@@ -1,28 +1,18 @@
 namespace medialibrary
 
 fn editor(m: Media) -> str {
-    let heading = if m.id.is_empty() { "Add media" } else { "Edit media" }
-    let out = "<section class=\"rv-paper editor\"><h2>$heading</h2><form id=\"editor\" data-id=\"${esc(m.id)}\"><div class=\"fields\">"
-    out.push(select("kind","Media type",m.kind,kinds()))
-    out.push(field("title","Title",m.title,"text","required maxlength=300"))
-    out.push(field("creator","Author / director / developer",m.creator,"text","maxlength=300"))
-    out.push(field("year","Year",num(m.year),"number","min=1 max=9999"))
-    out.push(field("genre","Genre",m.genre,"text","maxlength=300"))
-    out.push(field("format","Format / platform",m.format,"text","maxlength=200"))
-    out.push(field("series","Series",m.series,"text","maxlength=300"))
-    out.push(field("seriesNumber","Volume / part",num(m.seriesNumber),"number","min=1 max=100000"))
-    out.push(field("seriesTotal","Total volumes / parts",num(m.seriesTotal),"number","min=1 max=100000"))
-    out.push(select("status","Status",m.status,statuses()))
-    out.push(field("rating","Rating (1–5)",num(m.rating),"number","min=1 max=5"))
-    out.push("<div data-kind=\"book\" class=\"progress-fields\">")
-    out.push(field("pages","Total pages",num(m.pages),"number","min=1 max=1000000"))
-    out.push(field("pagesRead","Pages read",num(m.pagesRead),"number","min=0 max=1000000"))
-    out.push("</div><div data-kind=\"game\" class=\"progress-fields\">")
-    out.push(field("gameLengthHours","Estimated game length (hours)",decimal(m.gameLengthHours),"number","min=0.01 max=1000000 step=0.01"))
-    out.push(field("hoursPlayed","Hours played",decimal(m.hoursPlayed),"number","min=0 max=1000000 step=0.01"))
-    out.push("</div></div><div class=\"checks\">")
-    out.push(check("owned","Owned",m.owned))
-    out.push(check("wishlist","Shopping list",m.wishlist))
-    out.push("</div><label>Notes / review<textarea class=\"rv-input\" name=\"notes\" maxlength=\"10000\" rows=\"3\">${esc(m.notes)}</textarea></label><p role=\"alert\" id=\"editor-error\" hidden></p><div class=\"actions\"><button class=\"rv-button\" type=\"submit\">Save</button><button class=\"rv-button rv-secondary\" type=\"button\" data-cancel>Cancel</button></div></form></section>")
-    out
+    tpl_editor(TplEditor {
+        heading: if m.id.is_empty() { "Add media" } else { "Edit media" },
+        id: m.id.clone(),
+        kind_select: select("kind","Media type",m.kind,kinds()),
+        title: m.title.clone(), creator: m.creator.clone(), year: num(m.year),
+        genre: m.genre.clone(), format: m.format.clone(), series: m.series.clone(),
+        series_number: num(m.seriesNumber), series_total: num(m.seriesTotal),
+        status_select: select("status","Status",m.status,statuses()),
+        rating: num(m.rating), pages: num(m.pages), pages_read: num(m.pagesRead),
+        game_length: decimal(m.gameLengthHours), hours_played: decimal(m.hoursPlayed),
+        owned_check: check("owned","Owned",m.owned),
+        wishlist_check: check("wishlist","Shopping list",m.wishlist),
+        notes: m.notes.clone()
+    })
 }

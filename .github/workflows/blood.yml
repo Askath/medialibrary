@@ -34,6 +34,7 @@ jobs:
       - run: npm ci --prefix frontend && npm ci --prefix backend
       - run: |
           mkdir -p build
+          node scripts/templates.mjs
           blood check
           blood test --engine vm
           blood lint
