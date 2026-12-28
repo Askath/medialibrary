@@ -1,0 +1,28 @@
+<a class="skip" href="#main-content">Skip to content</a>
+<div rvWorkspace class="workspace">
+  <header rvWorkspaceToolbar class="rv-glass toolbar">
+    <a class="brand" routerLink="/library"><span class="brand-mark"><rv-icon name="bookmark" /></span> MediaLibrary</a>
+    <label class="theme-label">Appearance
+      <select rv-select [value]="theme.mode()" (change)="changeTheme($event)">
+        <option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option>
+      </select>
+    </label>
+  </header>
+  <div class="workspace-body">
+    <aside rv-paper class="rv-frosted sidebar">
+      <nav aria-label="Library navigation">
+        @for (group of groups; track group.label) {
+          <section class="nav-group">
+            <h2>{{group.label}}</h2>
+            @for (link of group.links; track link.path) {
+              <a [routerLink]="link.path" routerLinkActive="current" ariaCurrentWhenActive="page">
+                <span aria-hidden="true" class="nav-symbol">{{link.symbol}}</span>{{link.label}}
+              </a>
+            }
+          </section>
+        }
+      </nav>
+    </aside>
+    <main id="main-content" rv-paper class="rv-solid content" tabindex="-1"><ng-content /></main>
+  </div>
+</div>

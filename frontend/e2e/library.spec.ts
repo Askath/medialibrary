@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test';
+
+test('tracks a book across backlog, category, shopping list and series', async ({page}) => {
+  const title = 'E2E First Volume';
+  await page.goto('/');
+  await page.getByRole('button', {name:'Add media', exact:true}).click();
+  const addEditor = page.getByRole('region',{name:'Add media'});
+  await addEditor.getByLabel('Media type').selectOption('book');
+  await page.getByLabel('Title', {exact:true}).fill(title);
+  await page.getByLabel('Series name').fill('E2E Trilogy');
+  await page.getByLabel('Volume / part number').fill('1');
+  await page.getByLabel('Total parts (if known)').fill('3');
+  await page.getByLabel('Add to shopping list').check();
+  await page.getByRole('button',{name:'Add to library'}).click();
+  await expect(page.getByRole('heading', {name:title})).toBeVisible();
+  await page.getByRole('link',{name:'Backlog',exact:true}).click();
+  await expect(page.getByRole('heading',{name:title})).toBeVisible();
+  await page.getByRole('link',{name:'Films',exact:true}).click();
+  await expect(page.getByRole('heading',{name:title})).toHaveCount(0);
+  await page.getByRole('link',{name:'Shopping list',exact:true}).click();
+  await expect(page.getByRole('heading',{name:title})).toBeVisible();
+  await page.getByRole('button',{name:'Mark owned'}).click();
+  await expect(page.getByText('Owned',{exact:true}).last()).toBeVisible();
+  await expect(page.getByRole('button',{name:'Mark owned'})).toHaveCount(0);
+  await page.getByRole('link',{name:'Books',exact:true}).click();
+  await page.getByRole('button',{name:'Edit '+title}).click();
+  const editEditor = page.getByRole('region',{name:'Edit media'});
+  await editEditor.locator('select[name=status]').selectOption('completed');
+  await editEditor.locator('select[name=rating]').selectOption({label:'5 / 5'});
+  await page.getByRole('button',{name:'Save changes'}).click();
+  await expect(page.getByText('5/5',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Backlog',exact:true}).click();
+  await expect(page.getByRole('heading',{name:title})).toHaveCount(0);
+  await page.getByRole('link',{name:'Series',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'E2E Trilogy',exact:true})).toBeVisible();
+  await expect(page.getByText('Missing volumes: 2, 3',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'Books',exact:true}).click();
+  await page.reload();
+  await expect(page.getByRole('heading',{name:title})).toBeVisible();
+  await page.getByRole('button',{name:'Delete '+title}).click();
+  await page.getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.getByRole('heading',{name:title})).toHaveCount(0);
+});
+
+test('theme persists and navigation fits a mobile viewport', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  await page.getByLabel('Appearance').selectOption('dark');
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  await page.getByRole('link',{name:'Games',exact:true}).click();
+  await expect(page).toHaveURL(/games$/);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});

@@ -1,0 +1,92 @@
+<section class="library-page">
+  <header class="page-heading">
+    <div><h1>{{ copy().title }}</h1><p>{{ copy().subtitle }}</p></div>
+    <button rv-button type="button" class="add-button" [disabled]="saving() || !!editor()" (click)="add()"><span aria-hidden="true">+</span> Add media</button>
+  </header>
+
+  @if (editor(); as entry) {
+    <ml-media-editor [draft]="entry.draft" [editing]="entry.id !== null" [busy]="saving()" [error]="editorError()" (save)="save($event)" (cancel)="closeEditor()" />
+  }
+
+  <div class="summary" aria-label="Collection statistics">
+    <div rv-paper class="summary-tile"><span>Entries</span><strong>{{summary().total}}</strong></div>
+    <div rv-paper class="summary-tile"><span>Owned</span><strong>{{summary().owned}}</strong></div>
+    <div rv-paper class="summary-tile"><span>In progress</span><strong>{{summary().inProgress}}</strong></div>
+    <div rv-paper class="summary-tile"><span>Completed</span><strong>{{summary().completed}}</strong></div>
+  </div>
+
+  <div rv-paper class="filters" role="search" aria-label="Search and filter library">
+    <div class="search-field">
+      <label for="library-query">Search</label>
+      <input rv-text-field id="library-query" type="search" placeholder="Title, creator, genre, series…" [ngModel]="query()" (ngModelChange)="query.set($event)">
+    </div>
+    @if (hasTypeFilter()) {
+      <label>Media type
+        <select rv-select [ngModel]="kind()" (ngModelChange)="kind.set($event)">
+          <option value="all">All media</option>
+          @for (mediaKind of kinds; track mediaKind.value) { <option [value]="mediaKind.value">{{mediaKind.label}}</option> }
+        </select>
+      </label>
+    }
+    <label>Status
+      <select rv-select [ngModel]="status()" (ngModelChange)="status.set($event)">
+        <option value="all">All statuses</option>
+        @for (mediaStatus of statuses; track mediaStatus.value) { <option [value]="mediaStatus.value">{{mediaStatus.label}}</option> }
+      </select>
+    </label>
+    <label>Ownership
+      <select rv-select [ngModel]="ownership()" (ngModelChange)="ownership.set($event)">
+        <option value="all">Any</option><option value="owned">Owned</option><option value="missing">Not owned</option>
+      </select>
+    </label>
+    <label>Sort by
+      <select rv-select [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+        <option value="recent">Recently updated</option><option value="title">Title</option><option value="rating">Rating</option>
+      </select>
+    </label>
+    @if (filtersActive()) { <button rv-button type="button" class="rv-quiet reset" (click)="resetFilters()">Clear filters</button> }
+  </div>
+
+  @if (error()) {
+    <div rv-paper class="error-state" role="alert"><span>{{error()}}</span><button rv-button class="rv-secondary" type="button" (click)="load()" [disabled]="loading() || saving()">Reload</button></div>
+  }
+  @if (loading()) {
+    <div class="empty-state" aria-live="polite">Loading your library…</div>
+  } @else if (visible().length === 0 && !error()) {
+    <div rv-paper class="empty-state">
+      <h2>{{filtersActive() ? 'No matching media' : view() === 'series' ? 'No series yet' : view() === 'wishlist' ? 'Your shopping list is empty' : 'Nothing here yet'}}</h2>
+      <p>{{ filtersActive() ? 'Try another search or clear the filters.' : view() === 'series' ? 'Add a series name and volume number when creating a media entry.' : view() === 'wishlist' ? 'Add something you want to buy, or open an item and put it on your list.' : 'Add a book, film or game to get started.' }}</p>
+      @if (filtersActive()) { <button rv-button class="rv-secondary" type="button" (click)="resetFilters()">Clear filters</button> }
+    </div>
+  } @else {
+    <div class="list-heading" aria-live="polite">{{ view() === 'series' ? groups().length + ' series' : visible().length + (visible().length === 1 ? ' entry' : ' entries') }}</div>
+    @if (view() === 'series') {
+      @for (group of groups(); track group.key) {
+        <section rv-paper class="series-group" [attr.aria-label]="group.title">
+          <div class="series-header">
+            <div><span class="series-type">{{kindLabel(group.kind)}}</span><h2>{{group.title}}</h2></div>
+            <div class="series-count">{{group.ownedCount}} / {{group.total ?? '?' }} volumes owned</div>
+          </div>
+          @if (group.missingNumbers.length) {
+            <p class="missing">Missing volumes: {{group.missingNumbers.slice(0, 40).join(', ')}} @if (group.missingNumbers.length > 40) { and {{group.missingNumbers.length - 40}} more }</p>
+          } @else if (group.total === null) {
+            <p class="missing">Total number of volumes not set</p>
+          } @else {
+            <p class="missing">All numbered volumes owned</p>
+          }
+          <div class="media-grid">
+            @for (item of group.items; track item.id) {
+              <ml-media-card [item]="item" [busy]="saving() || !!editor()" (edit)="edit($event)" (remove)="remove($event)" (toggleWishlist)="toggleWishlist($event)" (markOwned)="markOwned($event)" />
+            }
+          </div>
+        </section>
+      }
+    } @else {
+      <div class="media-grid">
+        @for (item of visible(); track item.id) {
+          <ml-media-card [item]="item" [busy]="saving() || !!editor()" (edit)="edit($event)" (remove)="remove($event)" (toggleWishlist)="toggleWishlist($event)" (markOwned)="markOwned($event)" />
+        }
+      </div>
+    }
+  }
+</section>
