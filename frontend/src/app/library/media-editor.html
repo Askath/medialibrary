@@ -1,0 +1,105 @@
+<section rv-card class="editor" aria-labelledby="editor-heading">
+  <header class="editor-header">
+    <div><h2 id="editor-heading">{{ editing() ? 'Edit media' : 'Add media' }}</h2>
+      <p>The title and media type are required. Everything else can be added later.</p>
+    </div>
+    <button rv-button class="rv-quiet" type="button" [disabled]="busy()" (click)="cancel.emit()">Close</button>
+  </header>
+  <form #editorForm="ngForm" (ngSubmit)="submitted()">
+    <div class="form-grid">
+      <label>Media type
+        <select rv-select name="kind" [ngModel]="form().kind" (ngModelChange)="update('kind', $event)">
+          @for (kind of kinds; track kind.value) { <option [value]="kind.value">{{kind.label}}</option> }
+        </select>
+      </label>
+      <label>Title
+        <input rv-text-field name="title" #titleField required maxlength="300" [ngModel]="form().title" (ngModelChange)="update('title', $event)" placeholder="Title of the work">
+      </label>
+      <label>{{form().kind === 'book' ? 'Author' : form().kind === 'film' ? 'Director' : 'Developer'}}
+        <input rv-text-field name="creator" maxlength="300" [ngModel]="form().creator" (ngModelChange)="update('creator', $event)">
+      </label>
+      <label>Release year
+        <input rv-text-field type="number" name="year" min="1" max="9999" step="1" [ngModel]="form().year" (ngModelChange)="update('year', $event)">
+      </label>
+      <label>Genre
+        <input rv-text-field maxlength="300" name="genre" [ngModel]="form().genre" (ngModelChange)="update('genre', $event)" placeholder="e.g. Fantasy">
+      </label>
+      <label>{{form().kind === 'game' ? 'Platform / format' : 'Format'}}
+        <input rv-text-field maxlength="200" name="format" [ngModel]="form().format" (ngModelChange)="update('format', $event)" [placeholder]="form().kind === 'book' ? 'e.g. Hardcover' : form().kind === 'film' ? 'e.g. Blu-ray' : 'e.g. PC'">
+      </label>
+    </div>
+    <fieldset class="section">
+      <legend>Series</legend>
+      <div class="form-grid">
+        <label class="wide">Series name
+          <input rv-text-field maxlength="300" name="series" [ngModel]="form().series" (ngModelChange)="update('series', $event)" placeholder="Leave empty for a standalone work">
+        </label>
+        @if (form().series.trim()) {
+          <label>Volume / part number
+            <input rv-text-field name="seriesNumber" type="number" min="1" max="100000" step="1" [ngModel]="form().seriesNumber" (ngModelChange)="update('seriesNumber', $event)">
+          </label>
+          <label>Total parts (if known)
+            <input rv-text-field name="seriesTotal" type="number" [min]="form().seriesNumber ?? 1" max="100000" step="1" [ngModel]="form().seriesTotal" (ngModelChange)="update('seriesTotal', $event)">
+          </label>
+        }
+      </div>
+    </fieldset>
+    <fieldset class="section">
+      <legend>Collection &amp; progress</legend>
+      <div class="form-grid">
+        <label>Status
+          <select rv-select name="status" [ngModel]="form().status" (ngModelChange)="update('status', $event)">
+            @for (status of statuses; track status.value) { <option [value]="status.value">{{status.label}}</option> }
+          </select>
+        </label>
+        @if (form().kind === 'book') {
+          <label>Total pages
+            <input rv-text-field name="pages" type="number" min="1" [max]="maxBookPages" step="1" [ngModel]="form().pages" (ngModelChange)="update('pages', $event)" placeholder="e.g. 320">
+          </label>
+          <label>Pages read
+            <input rv-text-field name="pagesRead" type="number" min="0" [max]="form().pages ?? maxBookPages" step="1" [ngModel]="form().pagesRead" (ngModelChange)="update('pagesRead', $event)" placeholder="0">
+          </label>
+          <div class="page-progress" aria-live="polite">
+            <span>Reading progress</span>
+            <strong>{{ calculatedProgress() === null ? (form().progress === null ? '—' : form().progress + '% (previous)') : calculatedProgress() + '%' }}</strong>
+          </div>
+          @if (!validPages()) {
+            <p class="form-error wide" role="alert">Enter a positive whole number of total pages and pages read between zero and the total.</p>
+          }
+        } @else if (form().kind === 'game') {
+          <label>Estimated game length (hours)
+            <input rv-text-field name="gameLengthHours" type="number" min="0.01" [max]="maxGameHours" step="any" [ngModel]="form().gameLengthHours" (ngModelChange)="update('gameLengthHours', $event)" placeholder="e.g. 40">
+          </label>
+          <label>Time played (hours)
+            <input rv-text-field name="hoursPlayed" type="number" min="0" [max]="maxGameHours" step="any" [ngModel]="form().hoursPlayed" (ngModelChange)="update('hoursPlayed', $event)" placeholder="e.g. 12.5">
+          </label>
+          <div class="page-progress" aria-live="polite">
+            <span>Estimated progress</span>
+            <strong>{{ calculatedProgress() === null ? (form().progress === null ? '—' : form().progress + '% (previous)') : calculatedProgress() + '%' }}</strong>
+          </div>
+          @if (!validHours()) {
+            <p class="form-error wide" role="alert">Enter a positive game length and nonnegative time played.</p>
+          }
+        }
+        <label>Rating
+          <select rv-select name="rating" [ngModel]="form().rating" (ngModelChange)="update('rating', $event)">
+            <option [ngValue]="null">Not rated</option>
+            @for (rating of [1,2,3,4,5]; track rating) { <option [ngValue]="rating">{{ rating }} / 5</option> }
+          </select>
+        </label>
+        <div class="checkboxes">
+          <label><input rv-checkbox type="checkbox" name="owned" [ngModel]="form().owned" (ngModelChange)="update('owned', $event)"> I own this</label>
+          <label><input rv-checkbox type="checkbox" name="wishlist" [ngModel]="form().wishlist" (ngModelChange)="update('wishlist', $event)"> Add to shopping list</label>
+        </div>
+        <label class="wide">Review / notes
+          <textarea rv-text-field name="notes" rows="4" maxlength="10000" [ngModel]="form().notes" (ngModelChange)="update('notes', $event)" placeholder="What did you think?"></textarea>
+        </label>
+      </div>
+    </fieldset>
+    @if (error()) { <p class="form-error" role="alert">{{error()}}</p> }
+    <footer>
+      <button rv-button class="rv-secondary" type="button" [disabled]="busy()" (click)="cancel.emit()">Cancel</button>
+      <button rv-button type="submit" [disabled]="busy() || editorForm.invalid || !validPages() || !validHours() || !form().title.trim()">{{busy() ? 'Saving…' : editing() ? 'Save changes' : 'Add to library'}}</button>
+    </footer>
+  </form>
+</section>

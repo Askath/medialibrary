@@ -1,0 +1,34 @@
+:host {display:block; min-height:100dvh;}
+.workspace {min-height:100dvh;grid-template-rows:auto 1fr;align-content:stretch;max-width:100%;}
+.toolbar {position:sticky;top:8px;z-index:5;min-height:60px;}
+.brand {display:inline-flex;align-items:center;gap:12px;font-family:var(--font-display);font-size:1.75rem;font-weight:600;color:var(--raven-text);text-decoration:none;}
+.brand-mark {display:grid;place-items:center;background:var(--raven-primary);color:var(--raven-on-primary);width:38px;height:38px;border-radius:13px;}
+.brand-mark rv-icon {width:20px;height:20px;}
+.theme-label {display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--raven-text-secondary);}
+.theme-label select {min-width:100px;}
+.workspace-body {display:grid;grid-template-columns: minmax(178px, 240px) minmax(0, 1fr);gap:10px;align-items:start;min-width:0;}
+.sidebar,.content {border-radius:24px;min-width:0;}
+.sidebar {position:sticky;top:78px;padding:20px 12px;}
+.nav-group {display:grid;gap:4px;}
+.nav-group + .nav-group {margin-top:24px;}
+.nav-group h2 {font:600 .72rem/1.3 var(--font-raven);color:var(--raven-text-muted);text-transform:uppercase;letter-spacing:.07em;padding:0 12px 5px;}
+.nav-group a {display:flex;align-items:center;gap:12px;font-size:.9rem;font-weight:500;min-height:42px;padding:8px 12px;border-radius:13px;text-decoration:none;color:var(--raven-text-secondary);}
+.nav-group a:hover {background:var(--raven-hover);color:var(--raven-text);}
+.nav-group .current {background:var(--raven-selected);color:var(--raven-on-primary-subtle);font-weight:650;}
+.nav-symbol {display:inline-grid;place-items:center;width:22px;font-size:1.25rem;}
+.content {min-height:calc(100dvh - 94px);padding:clamp(16px,3vw,40px);}
+.skip {position:fixed;top:-100px;left:8px;z-index:10;background:var(--raven-surface);padding:12px;}
+.skip:focus {top:8px;}
+@media (max-width:720px) {
+  .toolbar {position:static;}
+  .brand {font-size:1.35rem;gap:8px;}
+  .theme-label {font-size:0;}
+  .theme-label select {font-size:.875rem;min-width:86px;}
+  .workspace-body {grid-template-columns:1fr;}
+  .sidebar {position:static;padding:8px 6px;}
+  nav {display:flex;flex-wrap:wrap;gap:4px;}
+  .nav-group {display:contents;}
+  .nav-group h2,.nav-symbol {display:none;}
+  .nav-group a {padding:6px 10px;min-height:36px;font-size:.8rem;}
+  .content {min-height:calc(100dvh - 140px);}
+}

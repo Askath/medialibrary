@@ -1,0 +1,21 @@
+:host { min-width: 0; display: block; }
+.media-card { display: flex; flex-direction: column; gap: .85rem; padding: 1.15rem; min-height: 100%; }
+.card-header { display: flex; align-items: flex-start; gap: .8rem; }
+.kind-marker { flex: 0 0 2.8rem; width: 2.8rem; height: 2.8rem; display: grid; place-items: center; border-radius: .75rem; background: var(--raven-primary-subtle); color: var(--raven-primary); }
+.kind-marker[data-kind="film"] { background: color-mix(in srgb, #4d86bb 15%, var(--raven-surface)); color: var(--raven-text); }
+.kind-marker[data-kind="game"] { background: color-mix(in srgb, #5b9e85 15%, var(--raven-surface)); color: var(--raven-text); }
+.card-heading { flex: 1; min-width: 0; }
+.card-heading h3 { margin: .15rem 0; font-size: 1.15rem; font-weight: 650; color: var(--raven-text); overflow-wrap: anywhere; }
+.card-heading p, .card-kicker, .card-meta, .series-line { color: var(--raven-text-secondary); font-size: .85rem; margin: 0; overflow-wrap: anywhere; }
+.card-kicker { font-size: .73rem; }
+.edit-button { align-self: flex-start; flex-shrink: 0; }
+.card-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.progress-label { display: flex; justify-content: space-between; font-size: .78rem; color: var(--raven-text-secondary); margin-bottom: -.55rem; }
+.rating { display: flex; gap: .5rem; align-items: center; font-size: 1rem; margin: 0; color: var(--raven-primary); }
+.unfilled, .rating-number { color: var(--raven-text-muted); }
+.rating-number { font-size: .75rem; }
+.notes { font-size: .88rem; color: var(--raven-text-secondary); white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.card-actions { margin-top: auto; padding-top: .65rem; border-top: 1px solid var(--raven-border); display: flex; flex-wrap: wrap; gap: .2rem; }
+.card-actions button { font-size: .78rem; padding-inline: .5rem; }
+.delete-button { margin-left: auto; }
+.remove-confirm { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .85rem; }
