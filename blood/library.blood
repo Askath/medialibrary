@@ -1,0 +1,90 @@
+namespace medialibrary
+
+fn card(m: Media) -> str {
+    let type = kind_label(m.kind)
+    let status = status_label(m.status)
+    let ownership = if m.owned { "Owned" } else { "Not owned" }
+    let wanted = if m.wishlist { " · Shopping list" } else { "" }
+    let out = "<article class=\"rv-paper card\"><div class=\"card-top\"><span class=\"rv-chip\">$type</span><span class=\"rv-chip\">$status</span></div><h2>${esc(m.title)}</h2><p class=\"meta\">${esc(m.creator)} ${num(m.year)}</p><p>$ownership$wanted</p>"
+    if !m.series.is_empty() { out.push("<p>${esc(m.series)} · ${num(m.seriesNumber)} / ${num(m.seriesTotal)}</p>") }
+    if !m.format.is_empty() || !m.genre.is_empty() { out.push("<p>${esc(m.genre)} ${esc(m.format)}</p>") }
+    if m.rating is .Some(r) { out.push("<p aria-label=\"Rating $r of 5\">★ $r / 5</p>") }
+    if m.kind == "book" && m.pages is .Some(pages) { out.push("<p>${m.pagesRead ?? 0} / $pages pages</p>") }
+    if m.kind == "game" && m.hoursPlayed is .Some(hours) { out.push("<p>$hours h played · ${decimal(m.gameLengthHours)} h estimated</p>") }
+    if m.kind != "film" && m.progress is .Some(progress) { out.push("<progress max=\"100\" value=\"$progress\"></progress><p>$progress%</p>") }
+    if !m.notes.is_empty() { out.push("<p class=\"notes\">${esc(m.notes)}</p>") }
+    out.push("<div class=\"actions\"><button class=\"rv-button rv-secondary\" data-edit=\"${esc(m.id)}\">Edit</button><button class=\"rv-button rv-quiet\" data-delete=\"${esc(m.id)}\">Delete</button></div></article>")
+    out
+}
+
+fn render(p: Page) -> str {
+    let title = if p.view == "open" { "Open backlog" } else if p.view == "book" { "Books" } else if p.view == "film" { "Films" } else if p.view == "game" { "Games" } else if p.view == "series" { "Series" } else if p.view == "wishlist" { "Shopping list" } else if p.view == "import" { "Import CSV" } else { "All media" }
+    let out = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>$title · MediaLibrary</title><link rel=\"stylesheet\" href=\"/static/raven.css\"><link rel=\"stylesheet\" href=\"/static/app.css\"><script src=\"/static/client.js\" defer></script></head><body><a class=\"skip\" href=\"#main\">Skip to content</a><div class=\"rv-workspace workspace\"><header class=\"rv-glass toolbar\"><a class=\"brand\" href=\"/\"><span class=\"brand-mark\">◈</span> MediaLibrary</a><label class=\"theme-label\">Appearance<select id=\"theme\" class=\"rv-input\"><option value=\"system\">System</option><option value=\"light\">Light</option><option value=\"dark\">Dark</option></select></label></header><div class=\"workspace-body\"><aside class=\"rv-paper rv-frosted sidebar\"><nav aria-label=\"Library navigation\"><section class=\"nav-group\"><h2>Library</h2>"
+    out.push(nav("all",p.view,"All media","▤"))
+    out.push(nav("open",p.view,"Open backlog","◷"))
+    out.push(nav("book",p.view,"Books","▥"))
+    out.push(nav("film",p.view,"Films","▷"))
+    out.push(nav("game",p.view,"Games","◇"))
+    out.push("</section><section class=\"nav-group\"><h2>Collection</h2>")
+    out.push(nav("series",p.view,"Series","▧"))
+    out.push(nav("wishlist",p.view,"Shopping list","♡"))
+    out.push(nav("import",p.view,"Import CSV","↓"))
+    out.push("</section></nav></aside><main id=\"main\" class=\"rv-paper rv-solid content\"><header class=\"page-heading\"><h1>$title</h1>")
+    if p.view != "import" { out.push("<button class=\"rv-button\" data-add>+ Add media</button>") }
+    out.push("</header>")
+    if !p.error.is_empty() { out.push("<p role=\"alert\">${esc(p.error)}</p>") }
+    if p.view == "import" {
+        out.push(import_page())
+    } else {
+        if p.edit == "new" {
+            let k = if p.view == "film" || p.view == "game" { p.view.clone() } else { "book" }
+            out.push(editor(blank(k,p.view == "wishlist")))
+        } else {
+            for m in p.items { if m.id == p.edit { out.push(editor(m)) } }
+        }
+        let items: Vec<Media> = []
+        let owned = 0u64
+        let progress = 0u64
+        let completed = 0u64
+        for m in p.items {
+            if visible(m,p) {
+                items.push(m.clone())
+                if m.owned { owned += 1 }
+                if m.status == "in_progress" { progress += 1 }
+                if m.status == "completed" { completed += 1 }
+            }
+        }
+        if p.sort == "title" { items.sort_by({ a,b => lower(a.title).cmp(lower(b.title)) }) }
+        else if p.sort == "rating" { items.sort_by({ a,b => (b.rating ?? 0).cmp(a.rating ?? 0) }) }
+        else { items.sort_by({ a,b => b.updatedAt.cmp(a.updatedAt) }) }
+        out.push("<div class=\"summary\"><div class=\"rv-paper\">Entries<strong>${items.len()}</strong></div><div class=\"rv-paper\">Owned<strong>$owned</strong></div><div class=\"rv-paper\">In progress<strong>$progress</strong></div><div class=\"rv-paper\">Completed<strong>$completed</strong></div></div><form class=\"rv-paper filters\" role=\"search\" method=\"get\"><input type=\"hidden\" name=\"view\" value=\"${esc(p.view)}\">")
+        out.push(field("query","Search",p.query,"search","placeholder=\"Title, creator, genre, series…\""))
+        let ks: Vec<(str,str)> = [("all","All media"),("book","Book"),("film","Film"),("game","Game")]
+        let ss: Vec<(str,str)> = [("all","All statuses")]
+        for s in statuses() { ss.push(s.clone()) }
+        out.push(select("kind","Media type",p.kind,ks))
+        out.push(select("status","Status",p.status,ss))
+        out.push(select("ownership","Ownership",p.ownership,[("all","Any"),("owned","Owned"),("missing","Not owned")]))
+        out.push(select("sort","Sort by",p.sort,[("recent","Recently updated"),("title","Title"),("rating","Rating")]))
+        out.push("<button class=\"rv-button\">Apply</button><a href=\"/?view=${esc(p.view)}\">Clear</a></form>")
+        if items.is_empty() { out.push("<div class=\"rv-paper empty\"><h2>No matching media</h2><p>Add media or change your filters.</p></div>") }
+        else if p.view == "series" {
+            let seen: Vec<str> = []
+            for m in items {
+                let key = "${m.kind}:${lower(m.series)}"
+                if !seen.contains(key) {
+                    seen.push(key)
+                    out.push("<section class=\"rv-paper series\"><h2>${esc(m.series)}</h2><p>${esc(missing(p.items,m))}</p><div class=\"media-grid\">")
+                    for n in items { if n.kind == m.kind && lower(n.series) == lower(m.series) { out.push(card(n)) } }
+                    out.push("</div></section>")
+                }
+            }
+        } else {
+            out.push("<div class=\"media-grid\">")
+            for m in items { out.push(card(m)) }
+            out.push("</div>")
+        }
+    }
+    out.push("</main></div></div></body></html>")
+    out
+}

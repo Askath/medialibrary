@@ -1,0 +1,36 @@
+namespace medialibrary
+
+// All dynamic text and attribute values must pass through this function.
+fn esc(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+}
+
+fn option(value: str, label: str, current: str) -> str {
+    let selected = if value == current { " selected" } else { "" }
+    "<option value=\"${esc(value)}\"$selected>${esc(label)}</option>"
+}
+
+fn select(name: str, label: str, current: str, options: Vec<(str,str)>) -> str {
+    let out = "<label>${esc(label)}<select class=\"rv-input\" name=\"${esc(name)}\">"
+    for pair in options { out.push(option(pair.0, pair.1, current)) }
+    out.push("</select></label>")
+    out
+}
+
+fn field(name: str, label: str, value: str, typ: str, attrs: str) -> str {
+    "<label>${esc(label)}<input class=\"rv-input\" name=\"${esc(name)}\" type=\"${esc(typ)}\" value=\"${esc(value)}\" $attrs></label>"
+}
+fn num(n: Option<u64>) -> str { if n is .Some(v) { "$v" } else { "" } }
+fn decimal(n: Option<f64>) -> str { if n is .Some(v) { "$v" } else { "" } }
+fn check(name: str, label: str, value: bool) -> str {
+    let checked = if value { " checked" } else { "" }
+    "<label class=\"check\"><input type=\"checkbox\" name=\"$name\"$checked> ${esc(label)}</label>"
+}
+fn statuses() -> Vec<(str,str)> {
+    [("planned","Not started"),("in_progress","In progress"),("completed","Completed"),("paused","Paused"),("abandoned","Abandoned")]
+}
+fn kinds() -> Vec<(str,str)> { [("book","Book"),("film","Film"),("game","Game")] }
+fn nav(view: str, current: str, label: str, icon: str) -> str {
+    let active = if view == current { " class=\"current\" aria-current=\"page\"" } else { "" }
+    "<a href=\"/?view=$view\"$active><span aria-hidden=\"true\">$icon</span>$label</a>"
+}

@@ -1,0 +1,54 @@
+namespace medialibrary
+
+fn page_fixture() -> Page {
+    Page {items: [], view: "all", query: "", kind: "all", status: "all", ownership: "all", sort: "recent", edit: "", error: ""}
+}
+test "escaping prevents text and attribute injection" {
+    assert esc("<script>\"'&") == "&lt;script&gt;&quot;&#39;&amp;"
+}
+test "open backlog excludes completed and abandoned media" {
+    let p = page_fixture()
+    p.view = "open"
+    let m = blank("book",false)
+    assert visible(m,p)
+    m.status = "completed"
+    assert !visible(m,p)
+    m.status = "abandoned"
+    assert !visible(m,p)
+}
+test "shopping list remains independent of ownership" {
+    let p = page_fixture()
+    p.view = "wishlist"
+    let m = blank("game",true)
+    m.owned = true
+    assert visible(m,p)
+}
+test "search is case insensitive" {
+    let p = page_fixture()
+    p.query = "BOOK"
+    let m = blank("book",false)
+    m.title = "My book"
+    assert visible(m,p)
+}
+test "series lists missing volumes" {
+    let a = blank("book",false)
+    a.series = "Test"
+    a.seriesNumber = .Some(1)
+    a.seriesTotal = .Some(3)
+    a.owned = true
+    let items: Vec<Media> = [a.clone()]
+    assert missing(items,a) == "1 / 3 volumes owned · Missing: 2, 3"
+}
+test "films do not render progress" {
+    let m = blank("film",false)
+    m.progress = .Some(25.0)
+    assert !card(m).contains("<progress")
+}
+test "book progress renders from stored page counts" {
+    let m = blank("book",false)
+    m.pages = .Some(400)
+    m.pagesRead = .Some(150)
+    m.progress = .Some(37.5)
+    assert card(m).contains("150 / 400 pages")
+    assert card(m).contains("37.5%")
+}
