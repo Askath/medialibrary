@@ -112,3 +112,72 @@ test('SQL-like input remains text rather than executing', async () => {
   assert.equal(created.statusCode, 201);
   assert.equal((await send('GET', '/api/media')).json()[0].title, title);
 });
+
+test('calculates and persists book progress from pages, ignoring manual percentages', async () => {
+  const created = await send('POST', '/api/media', {...media, pages: 400, pagesRead: 120, progress: 99});
+  assert.equal(created.statusCode, 201);
+  const item = created.json();
+  assert.equal(item.pages, 400);
+  assert.equal(item.pagesRead, 120);
+  assert.equal(item.progress, 30);
+  const updated = await send('PUT', '/api/media/' + item.id, {...media, pages: 400, pagesRead: 400});
+  assert.equal(updated.statusCode, 200);
+  assert.equal(updated.json().progress, 100);
+  assert.equal((await send('GET', '/api/media')).json()[0].pagesRead, 400);
+});
+
+test('defaults unread books to zero and never rounds an unfinished book up to 100%', async () => {
+  const created = await send('POST', '/api/media', {...media, pages: 2000});
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().pagesRead, 0);
+  assert.equal(created.json().progress, 0);
+  const updated = await send('PUT', '/api/media/' + created.json().id, {...media, pages: 2000, pagesRead: 1999});
+  assert.equal(updated.statusCode, 200);
+  assert.equal(updated.json().progress, 99.9);
+});
+
+test('rejects invalid counts and page fields for films and games', async () => {
+  for (const invalid of [
+    {...media, pages: 0}, {...media, pages: 100.5}, {...media, pages: 100, pagesRead: -1},
+    {...media, pages: 100, pagesRead: 101}, {...media, pages: 100, pagesRead: 2.5},
+    {...media, pagesRead: 10}, {...media, kind: 'film', pages: 10}, {...media, kind: 'game', pages: 10},
+  ]) {
+    assert.equal((await send('POST', '/api/media', invalid)).statusCode, 400, JSON.stringify(invalid));
+  }
+  for (const kind of ['film', 'game']) {
+    const created = await send('POST', '/api/media', {kind, title: kind, progress: 35});
+    assert.equal(created.statusCode, 201);
+    assert.equal(created.json().progress, kind === 'film' ? null : 35);
+    assert.equal(created.json().pages, null);
+  }
+});
+
+test('game progress is estimated from hours and permits exceeding the estimated length', async () => {
+  const created = await send('POST', '/api/media', {kind:'game', title:'Game', gameLengthHours: 40, hoursPlayed: 12.5, progress: 10});
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().progress, 31.2);
+  assert.equal(created.json().gameLengthHours, 40);
+  assert.equal(created.json().hoursPlayed, 12.5);
+  const updated = await send('PUT', '/api/media/' + created.json().id, {kind:'game', title:'Game', gameLengthHours: 40, hoursPlayed: 45});
+  assert.equal(updated.statusCode, 200);
+  assert.equal(updated.json().progress, 100);
+  assert.equal(updated.json().hoursPlayed, 45);
+  assert.equal(updated.json().status, 'planned');
+});
+
+test('allows playtime without an estimate, defaults time played to zero, and validates game fields', async () => {
+  const withoutLength = await send('POST', '/api/media', {kind:'game', title:'Sandbox', hoursPlayed: 105.5});
+  assert.equal(withoutLength.statusCode, 201);
+  assert.equal(withoutLength.json().progress, null);
+  assert.equal(withoutLength.json().hoursPlayed, 105.5);
+  const zero = await send('POST', '/api/media', {kind:'game', title:'Not started', gameLengthHours: 30});
+  assert.equal(zero.statusCode, 201);
+  assert.equal(zero.json().hoursPlayed, 0);
+  assert.equal(zero.json().progress, 0);
+  for (const invalid of [
+    {kind:'game', gameLengthHours:0}, {kind:'game', hoursPlayed:-1},
+    {kind:'book', hoursPlayed:5}, {kind:'film', gameLengthHours:4},
+  ]) {
+    assert.equal((await send('POST', '/api/media', {title:'Invalid', ...invalid})).statusCode, 400);
+  }
+});

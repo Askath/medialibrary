@@ -52,9 +52,35 @@
             @for (status of statuses; track status.value) { <option [value]="status.value">{{status.label}}</option> }
           </select>
         </label>
-        <label>Progress (%)
-          <input rv-text-field name="progress" type="number" min="0" max="100" step="1" [ngModel]="form().progress" (ngModelChange)="update('progress', $event)">
-        </label>
+        @if (form().kind === 'book') {
+          <label>Total pages
+            <input rv-text-field name="pages" type="number" min="1" [max]="maxBookPages" step="1" [ngModel]="form().pages" (ngModelChange)="update('pages', $event)" placeholder="e.g. 320">
+          </label>
+          <label>Pages read
+            <input rv-text-field name="pagesRead" type="number" min="0" [max]="form().pages ?? maxBookPages" step="1" [ngModel]="form().pagesRead" (ngModelChange)="update('pagesRead', $event)" placeholder="0">
+          </label>
+          <div class="page-progress" aria-live="polite">
+            <span>Reading progress</span>
+            <strong>{{ calculatedProgress() === null ? (form().progress === null ? '—' : form().progress + '% (previous)') : calculatedProgress() + '%' }}</strong>
+          </div>
+          @if (!validPages()) {
+            <p class="form-error wide" role="alert">Enter a positive whole number of total pages and pages read between zero and the total.</p>
+          }
+        } @else if (form().kind === 'game') {
+          <label>Estimated game length (hours)
+            <input rv-text-field name="gameLengthHours" type="number" min="0.01" [max]="maxGameHours" step="any" [ngModel]="form().gameLengthHours" (ngModelChange)="update('gameLengthHours', $event)" placeholder="e.g. 40">
+          </label>
+          <label>Time played (hours)
+            <input rv-text-field name="hoursPlayed" type="number" min="0" [max]="maxGameHours" step="any" [ngModel]="form().hoursPlayed" (ngModelChange)="update('hoursPlayed', $event)" placeholder="e.g. 12.5">
+          </label>
+          <div class="page-progress" aria-live="polite">
+            <span>Estimated progress</span>
+            <strong>{{ calculatedProgress() === null ? (form().progress === null ? '—' : form().progress + '% (previous)') : calculatedProgress() + '%' }}</strong>
+          </div>
+          @if (!validHours()) {
+            <p class="form-error wide" role="alert">Enter a positive game length and nonnegative time played.</p>
+          }
+        }
         <label>Rating
           <select rv-select name="rating" [ngModel]="form().rating" (ngModelChange)="update('rating', $event)">
             <option [ngValue]="null">Not rated</option>
@@ -73,7 +99,7 @@
     @if (error()) { <p class="form-error" role="alert">{{error()}}</p> }
     <footer>
       <button rv-button class="rv-secondary" type="button" [disabled]="busy()" (click)="cancel.emit()">Cancel</button>
-      <button rv-button type="submit" [disabled]="busy() || editorForm.invalid || !form().title.trim()">{{busy() ? 'Saving…' : editing() ? 'Save changes' : 'Add to library'}}</button>
+      <button rv-button type="submit" [disabled]="busy() || editorForm.invalid || !validPages() || !validHours() || !form().title.trim()">{{busy() ? 'Saving…' : editing() ? 'Save changes' : 'Add to library'}}</button>
     </footer>
   </form>
 </section>

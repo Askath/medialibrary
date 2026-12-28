@@ -3,7 +3,7 @@
 Personal, self-hosted catalogue for books, films and games.
 
 - All media, category-specific collections and searchable backlog.
-- Independent ownership, shopping list, status, progress and optional 1–5 star rating and notes.
+- Independent ownership, shopping list, status, progress and optional 1–5 star rating and notes. Book progress is calculated from total pages and pages read. Games use time played and optional estimated game length in hours; films use watch status only. Existing book/game percentages are retained until real page counts or playtime are entered.
 - Series groups, owned volumes, known gaps and unowned entries.
 
 ## Run with Docker

@@ -28,9 +28,12 @@
     <rv-chip [tone]="item().owned ? 'neutral' : 'amber'">{{ item().owned ? 'Owned' : 'Not owned' }}</rv-chip>
     @if (item().wishlist) { <rv-chip tone="blue">Wishlist</rv-chip> }
   </div>
-  @if (item().progress !== null) {
-    <div class="progress-label"><span>Progress</span><strong>{{item().progress}}%</strong></div>
+  @if (item().kind !== 'film' && item().progress !== null) {
+    <div class="progress-label"><span>@if (item().kind === 'book' && item().pages !== null) { {{item().pagesRead ?? 0}} / {{item().pages}} pages read } @else if (item().kind === 'game' && item().gameLengthHours !== null) { {{item().hoursPlayed ?? 0}} / {{item().gameLengthHours}} h played } @else { Progress }</span><strong>{{item().progress}}%</strong></div>
     <progress rvProgress max="100" [value]="item().progress" [attr.aria-label]="item().title + ' progress'"></progress>
+  }
+  @if (item().kind === 'game' && item().gameLengthHours === null && item().hoursPlayed !== null) {
+    <p class="card-meta">{{item().hoursPlayed}} h played</p>
   }
   @if (item().rating !== null) {
     <p class="rating" [attr.aria-label]="item().rating + ' out of 5 stars'"><span aria-hidden="true">{{ '★'.repeat(item().rating ?? 0) }}<span class="unfilled">{{ '☆'.repeat(5 - (item().rating ?? 0)) }}</span></span><span class="rating-number">{{item().rating}}/5</span></p>

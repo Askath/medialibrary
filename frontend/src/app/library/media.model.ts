@@ -18,6 +18,10 @@ export interface MediaDraft {
   genre: string;
   format: string;
   progress: number | null;
+  pages: number | null;
+  pagesRead: number | null;
+  gameLengthHours: number | null;
+  hoursPlayed: number | null;
 }
 
 export interface MediaItem extends MediaDraft {
@@ -44,7 +48,7 @@ export function newMedia(kind: MediaKind = 'book', wishlist = false): MediaDraft
   return {
     kind, title: '', creator: '', year: null, series: '', seriesNumber: null,
     seriesTotal: null, status: 'planned', owned: false, wishlist, rating: null,
-    notes: '', genre: '', format: '', progress: null,
+    notes: '', genre: '', format: '', progress: null, pages: null, pagesRead: null, gameLengthHours: null, hoursPlayed: null,
   };
 }
 
@@ -56,6 +60,6 @@ export function toDraft(item: MediaItem): MediaDraft {
     kind: item.kind, title: item.title, creator: item.creator, year: item.year,
     series: item.series, seriesNumber: item.seriesNumber, seriesTotal: item.seriesTotal,
     status: item.status, owned: item.owned, wishlist: item.wishlist, rating: item.rating,
-    notes: item.notes, genre: item.genre, format: item.format, progress: item.progress,
+    notes: item.notes, genre: item.genre, format: item.format, progress: item.progress, pages: item.pages, pagesRead: item.pagesRead, gameLengthHours: item.gameLengthHours, hoursPlayed: item.hoursPlayed,
   };
 }

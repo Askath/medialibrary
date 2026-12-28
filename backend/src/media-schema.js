@@ -26,6 +26,10 @@ export const mediaBodySchema = {
     notes: optionalText(10000),
     genre: optionalText(300),
     format: optionalText(200),
+    pages: optionalInteger(1, 1000000),
+    pagesRead: optionalInteger(0, 1000000),
+    gameLengthHours: { type: ['number', 'null'], minimum: 0.01, maximum: 1000000, default: null },
+    hoursPlayed: { type: ['number', 'null'], minimum: 0, maximum: 1000000, default: null },
     progress: { type: ['number', 'null'], minimum: 0, maximum: 100, default: null },
   },
 };
@@ -52,5 +56,33 @@ export function normalizeMedia(body) {
   if (body.seriesNumber !== null && body.seriesTotal !== null && body.seriesNumber > body.seriesTotal) {
     return { error: 'Series number cannot exceed the series total.' };
   }
+  if (body.kind !== 'book') {
+    if (body.pages !== null || body.pagesRead !== null) {
+      return { error: 'Page counts are only available for books.' };
+    }
+  } else if (body.pages !== null) {
+    const pagesRead = body.pagesRead ?? 0;
+    if (pagesRead > body.pages) {
+      return { error: 'Pages read cannot exceed total pages.' };
+    }
+    normalized.pagesRead = pagesRead;
+    // Round down to one decimal so an unfinished book never displays 100%.
+    normalized.progress = Math.floor(pagesRead * 1000 / body.pages) / 10;
+  } else if (body.pagesRead !== null) {
+    return { error: 'Total pages are required when recording pages read.' };
+  }
+  if (body.kind !== 'game') {
+    if (body.gameLengthHours !== null || body.hoursPlayed !== null) {
+      return { error: 'Playtime is only available for games.' };
+    }
+  } else if (body.gameLengthHours !== null) {
+    normalized.hoursPlayed = body.hoursPlayed ?? 0;
+    normalized.progress = Math.min(100, Math.floor(normalized.hoursPlayed * 1000 / body.gameLengthHours) / 10);
+  } else if (body.hoursPlayed !== null) {
+    // Playtime remains useful for open-ended games with no known duration.
+    normalized.progress = null;
+  }
+  if (body.kind === 'film') normalized.progress = null;
+  // Existing books/games with no measured progress can retain a previous percentage.
   return { value: normalized };
 }
