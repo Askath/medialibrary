@@ -43,3 +43,4 @@ textarea{resize:vertical}.preview-table{width:100%;border-collapse:collapse}.pre
 .rv-paper.content{border-radius:24px;padding:clamp(16px,3vw,40px)}
 .rv-paper.sidebar{border-radius:24px;padding:20px 12px}
 @media(max-width:720px){.rv-paper.sidebar{padding:8px 6px}}
+.filters>label:last-of-type{min-width:10rem}

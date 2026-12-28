@@ -65,7 +65,7 @@ fn render(p: Page) -> str {
         out.push(select("kind","Media type",p.kind,ks))
         out.push(select("status","Status",p.status,ss))
         out.push(select("ownership","Ownership",p.ownership,[("all","Any"),("owned","Owned"),("missing","Not owned")]))
-        out.push(select("sort","Sort by",p.sort,[("recent","Recently updated"),("title","Title"),("rating","Rating")]))
+        out.push(select("sort","Sort by",p.sort,[("recent","Recent updates"),("title","Title"),("rating","Rating")]))
         out.push("<button class=\"rv-button\">Apply</button><a href=\"/?view=${esc(p.view)}\">Clear</a></form>")
         if items.is_empty() { out.push("<div class=\"rv-paper empty\"><h2>No matching media</h2><p>Add media or change your filters.</p></div>") }
         else if p.view == "series" {

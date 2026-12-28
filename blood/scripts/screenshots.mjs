@@ -38,9 +38,10 @@ try {
     await page.evaluate(()=>document.fonts.ready);
     await page.screenshot({path:join(dir,'Blood-MediaLibrary-Editor.png'),fullPage:true});
     await page.getByRole('link',{name:'Import CSV'}).click();
-    await page.locator('#csv-text').fill('title,kind,status,hoursPlayed\nCeleste,game,completed,12\nArrival,film,completed\nThe Hobbit,book,planned,');
+    await page.locator('#csv-text').fill('title,kind,status,hoursPlayed\nCeleste,game,completed,12\nArrival,film,completed,\nThe Hobbit,book,planned,');
     await page.getByRole('button',{name:'Preview'}).click();
     await page.getByRole('cell',{name:'Ready'}).first().waitFor();
+    await page.waitForTimeout(300);
     await page.screenshot({path:join(dir,'Blood-MediaLibrary-CSV.png'),fullPage:true});
   } finally {await browser.close();}
 } finally {web.kill();api.kill();}
