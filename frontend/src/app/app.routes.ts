@@ -10,5 +10,6 @@ export const routes: Routes = [
   { path: 'games', loadComponent: loadLibrary, data: { view: 'game' }, title: 'Games · MediaLibrary' },
   { path: 'series', loadComponent: loadLibrary, data: { view: 'series' }, title: 'Series · MediaLibrary' },
   { path: 'wishlist', loadComponent: loadLibrary, data: { view: 'wishlist' }, title: 'Shopping list · MediaLibrary' },
+  { path: 'import', loadComponent: () => import('./import/import-page').then(m => m.ImportPage), title: 'Import · MediaLibrary' },
   { path: '**', redirectTo: 'library' },
 ];

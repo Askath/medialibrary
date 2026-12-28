@@ -116,3 +116,29 @@ test('games calculate estimated progress from hours and films only have status',
   await expect(film.getByLabel('Time played (hours)')).toHaveCount(0);
   await expect(film.locator('input[name=progress]')).toHaveCount(0);
 });
+
+test('CSV import previews Goodreads and Steam rows, skips duplicates and saves valid records', async ({page}) => {
+  await page.goto('/import');
+  await page.getByLabel('CSV / tab-separated text').fill('Title,Author,My Rating,Number of Pages,Exclusive Shelf,Owned Copies\nE2E Imported Book,A. Writer,5,320,read,1\nE2E Imported Book,A. Writer,3,320,to-read,0\n,Missing,0,100,to-read,0');
+  await page.getByRole('button',{name:'Preview import'}).click();
+  await expect(page.getByText('3 rows · 1 selected · 1 duplicates · 1 invalid',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Import 1 selected'}).click();
+  await expect(page.getByText('1 added · 0 skipped at import',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'View library'}).click();
+  await expect(page.getByRole('heading',{name:'E2E Imported Book'})).toBeVisible();
+  await expect(page.getByText('320 / 320 pages read',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'CSV import'}).click();
+  await page.getByRole('combobox',{name:'Source',exact:true}).selectOption('steam');
+  await page.locator('input[type=file]').setInputFiles({name:'steam.csv',mimeType:'text/csv',buffer:Buffer.from('Title,Hours Played,Game Length\nE2E Imported Game,12.5,40')});
+  await page.getByRole('button',{name:'Preview import'}).click();
+  await page.getByRole('button',{name:'Import 1 selected'}).click();
+  await expect(page.getByText('1 added · 0 skipped at import',{exact:true})).toBeVisible();
+  await page.getByRole('link',{name:'View library'}).click();
+  await expect(page.getByRole('heading',{name:'E2E Imported Game'})).toBeVisible();
+  await expect(page.getByText('12.5 / 40 h played',{exact:true})).toBeVisible();
+  for (const title of ['E2E Imported Book','E2E Imported Game']) {
+    await page.getByRole('button',{name:'Delete '+title}).click();
+    await page.getByRole('button',{name:'Delete',exact:true}).click();
+    await expect(page.getByRole('heading',{name:title})).toHaveCount(0);
+  }
+});

@@ -25,6 +25,7 @@ export class Shell {
     { label: 'Organize', links: [
       {path: '/series', label: 'Series', symbol:'≡'},
       {path: '/wishlist', label: 'Shopping list', symbol:'☆'},
+      {path: '/import', label: 'CSV import', symbol:'⇧'},
     ] },
   ];
   protected changeTheme(event: Event): void {

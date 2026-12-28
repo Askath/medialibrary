@@ -19,6 +19,10 @@ export class MediaApi {
     return this.http.put<MediaItem>(`${this.endpoint}/${encodeURIComponent(id)}`, draft);
   }
 
+  import(items: MediaDraft[]) {
+    return this.http.post<{imported: number; skipped: number}>(`${this.endpoint}/import`, {items});
+  }
+
   remove(id: string) {
     return this.http.delete<void>(`${this.endpoint}/${encodeURIComponent(id)}`);
   }

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { importMedia } from './media-import-repository.js';
 
 const columns = `id, kind, title, creator, year, series, series_number AS "seriesNumber",
   series_total AS "seriesTotal", status, owned, wishlist, rating, notes, genre,
@@ -14,6 +15,7 @@ function values(item) {
 
 export function mediaRepository(db) {
   return {
+    import: items => importMedia(db, items),
     async list() {
       const { rows } = await db.query(
         `SELECT ${columns} FROM media ORDER BY lower(title), id`,

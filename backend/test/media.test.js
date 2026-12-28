@@ -181,3 +181,32 @@ test('allows playtime without an estimate, defaults time played to zero, and val
     assert.equal((await send('POST', '/api/media', {title:'Invalid', ...invalid})).statusCode, 400);
   }
 });
+
+test('bulk import inserts valid rows atomically and skips existing and repeated titles per media type', async () => {
+  await send('POST', '/api/media', {kind:'book', title:'Existing', rating:5});
+  const items = [
+    {kind:'book', title:' existing ', rating:1},
+    {kind:'book', title:'New book', pages:250, pagesRead:125},
+    {kind:'book', title:'NEW BOOK'},
+    {kind:'game', title:'New book', hoursPlayed:4, gameLengthHours:10},
+    {kind:'film', title:'New film', status:'completed'},
+  ];
+  const result = await send('POST', '/api/media/import', {items});
+  assert.equal(result.statusCode, 201, result.body);
+  assert.deepEqual(result.json(), {imported:3, skipped:2});
+  const saved = (await send('GET', '/api/media')).json();
+  assert.equal(saved.length, 4);
+  assert.equal(saved.find(x => x.title === 'Existing').rating, 5);
+  assert.equal(saved.find(x => x.title === 'New book' && x.kind === 'book').progress, 50);
+  assert.equal(saved.find(x => x.kind === 'game').progress, 40);
+  assert.deepEqual((await send('POST', '/api/media/import', {items})).json(), {imported:0, skipped:5});
+});
+
+test('bulk import rejects invalid rows before any writes', async () => {
+  const response = await send('POST', '/api/media/import', {items:[
+    {kind:'film', title:'Valid'},
+    {kind:'book', title:'Invalid pages', pages:100, pagesRead:101},
+  ]});
+  assert.equal(response.statusCode, 400);
+  assert.deepEqual((await send('GET', '/api/media')).json(), []);
+});

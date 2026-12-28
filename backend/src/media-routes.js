@@ -12,6 +12,21 @@ export function registerMediaRoutes(app, repository) {
     return reply.code(201).send(item);
   });
 
+  app.post('/api/media/import', {
+    bodyLimit: 20 * 1024 * 1024,
+    schema: { body: { type: 'object', additionalProperties: false, required: ['items'],
+      properties: { items: { type: 'array', minItems: 1, maxItems: 5000, items: mediaBodySchema } }
+    } },
+  }, async (request, reply) => {
+    const items = [];
+    for (const [index, raw] of request.body.items.entries()) {
+      const { error, value } = normalizeMedia(raw);
+      if (error) return reply.code(400).send({ message: `Item ${index + 1}: ${error}` });
+      items.push(value);
+    }
+    return reply.code(201).send(await repository.import(items));
+  });
+
   app.put('/api/media/:id', {
     schema: { params: mediaParamsSchema, body: mediaBodySchema },
   }, async (request, reply) => {

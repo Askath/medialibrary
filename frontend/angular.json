@@ -15,22 +15,53 @@
             "browser": "src/main.ts",
             "index": "src/index.html",
             "tsConfig": "tsconfig.app.json",
-            "styles": ["src/styles.css"],
-            "outputPath": "dist/medialibrary"
+            "styles": [
+              "src/styles.css"
+            ],
+            "outputPath": "dist/medialibrary",
+            "allowedCommonJsDependencies": [
+              "papaparse"
+            ]
           },
           "configurations": {
-            "production": {"outputHashing":"all","budgets":[{"type":"initial","maximumWarning":"750kB","maximumError":"1MB"}]},
-            "development": {"optimization":false,"sourceMap":true}
+            "production": {
+              "outputHashing": "all",
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "750kB",
+                  "maximumError": "1MB"
+                }
+              ]
+            },
+            "development": {
+              "optimization": false,
+              "sourceMap": true
+            }
           },
           "defaultConfiguration": "production"
         },
         "serve": {
           "builder": "@angular/build:dev-server",
-          "options": {"proxyConfig": "proxy.conf.json"},
-          "configurations":{"production":{"buildTarget":"medialibrary:build:production"},"development":{"buildTarget":"medialibrary:build:development"}},
-          "defaultConfiguration":"development"
+          "options": {
+            "proxyConfig": "proxy.conf.json"
+          },
+          "configurations": {
+            "production": {
+              "buildTarget": "medialibrary:build:production"
+            },
+            "development": {
+              "buildTarget": "medialibrary:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
         },
-        "test": {"builder":"@angular/build:unit-test","options":{"tsConfig":"tsconfig.spec.json"}}
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json"
+          }
+        }
       }
     }
   }

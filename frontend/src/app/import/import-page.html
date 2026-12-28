@@ -1,0 +1,64 @@
+<section class="import-page">
+  <header><h1>Import media</h1><p>Upload a CSV file or paste a table to add multiple titles to your collection.</p></header>
+  <section rv-card class="panel" aria-labelledby="input-heading">
+    <h2 id="input-heading">Import source</h2>
+    <div class="source-grid">
+      <label>Source
+        <select rv-select [ngModel]="source()" (ngModelChange)="setSource($event)" [disabled]="busy()">
+          <option value="auto">Auto-detect</option><option value="goodreads">Goodreads export</option><option value="steam">Steam / game library</option><option value="generic">Generic CSV</option>
+        </select>
+      </label>
+      @if (source() === 'auto' || source() === 'generic') {
+        <label>Default media type
+          <select rv-select [ngModel]="defaultKind()" (ngModelChange)="setKind($event)" [disabled]="busy()">
+            @for (kind of kinds; track kind.value) { <option [value]="kind.value">{{kind.label}}</option> }
+          </select>
+        </label>
+      }
+      <label class="file-label">CSV or TSV file
+        <input type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values" (change)="readFile($event)" [disabled]="busy()" />
+      </label>
+    </div>
+    <label>CSV / tab-separated text
+      <textarea rv-text-field rows="9" [ngModel]="text()" (ngModelChange)="setText($event)" [disabled]="busy()" placeholder="Title,Hours Played,Game Length&#10;Example game,12.5,40"></textarea>
+    </label>
+    <details>
+      <summary>Supported formats and columns</summary>
+      <p><strong>Goodreads:</strong> upload the library export directly. Title, Author, Year Published, My Rating, My Review, Number of Pages, Exclusive Shelf, Binding and Owned Copies are recognized.</p>
+      <p><strong>Steam:</strong> convert a screenshot or copied game list to CSV first, then select Steam and paste it here. Use <code>Title,Hours Played,Game Length</code>. Steam API exports with <code>playtime_forever</code> are interpreted as minutes.</p>
+      <p><strong>Generic:</strong> <code>Title,Kind,Creator,Year,Status,Owned,Wishlist,Rating,Notes,Genre,Format,Series,SeriesNumber,SeriesTotal,Pages,PagesRead,HoursPlayed,GameLengthHours</code>. Only title is required; choose a default type if the Kind column is missing.</p>
+      <p>Comma, semicolon and tab delimiters are accepted. Existing titles with the same media type are skipped; they are never overwritten. Up to 5,000 rows and 2 MB per import.</p>
+    </details>
+    <div class="actions"><button rv-button type="button" [disabled]="busy() || !text().trim()" (click)="preview()">{{busy() ? 'Working…' : 'Preview import'}}</button></div>
+  </section>
+  @if (error()) { <p class="error" role="alert">{{error()}}</p> }
+  @if (rows().length) {
+    <section rv-card class="panel" aria-labelledby="preview-heading">
+      <div class="preview-header"><div><h2 id="preview-heading">Preview</h2><p>{{rows().length}} rows · {{selected().length}} selected · {{duplicateCount()}} duplicates · {{invalidCount()}} invalid</p></div>
+        <button rv-button type="button" [disabled]="busy() || selected().length === 0" (click)="importSelected()">Import {{selected().length}} selected</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Include</th><th>Title / type</th><th>Status</th><th>Details</th><th>Result</th></tr></thead>
+          <tbody>
+            @for (row of visible(); track row.row) {
+              <tr>
+                <td><input rv-checkbox type="checkbox" [attr.aria-label]="'Include row ' + row.row" [checked]="!!row.draft && !row.duplicate && !excluded().has(row.row)" [disabled]="busy() || !row.draft || !!row.duplicate" (change)="toggle(row.row,$event)" /></td>
+                <td><strong>{{row.title || 'Untitled row ' + row.row}}</strong>@if (row.draft) { <small>{{kindLabel(row.draft.kind)}}</small> }</td>
+                <td>{{row.draft ? statusLabel(row.draft.status) : '—'}}</td>
+                <td>{{row.draft ? detail(row.draft) : '—'}}</td>
+                <td>@if (row.error) { <span class="error">{{row.error}}</span> } @else if (row.duplicate) { Already in library / file } @else { Ready }</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (pageCount() > 1) {
+        <div class="paging"><button rv-button class="rv-outline" type="button" [disabled]="page() === 0" (click)="changePage(-1)">Previous</button><span>Page {{page() + 1}} of {{pageCount()}}</span><button rv-button class="rv-outline" type="button" [disabled]="page() + 1 >= pageCount()" (click)="changePage(1)">Next</button></div>
+      }
+    </section>
+  }
+  @if (result(); as outcome) {
+    <section rv-card class="panel" role="status"><h2>Import complete</h2><p>{{outcome.imported}} added · {{outcome.skipped}} skipped at import</p><a rv-button routerLink="/library">View library</a></section>
+  }
+</section>
