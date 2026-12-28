@@ -10,14 +10,69 @@ Personal, self-hosted catalogue for books, films and games.
 
 Open **CSV import** to upload a CSV/TSV file or paste text. Choose Goodreads, Steam, or generic CSV (auto-detection is available). Review recognized fields, invalid rows, duplicates, and exclusions before saving. Existing titles are never overwritten; matching is case-insensitive by media type and title. Import up to 5,000 rows and 2 MB at a time.
 
-Goodreads exports map the reading shelf, rating, review, ownership, page count, author and publication year. Steam screenshots must first be converted to CSV (for example with an OCR tool or AI); image files are not directly imported. Steam game playtime is in hours unless the CSV column is named `playtime_forever` (minutes). Example:
+### Copy-ready CSV templates
+
+Select **Generic CSV** (or **Auto-detect**) and paste one of the following templates. The header is required; only `Title` must be filled in. The `Kind` column identifies the media type, so you can also combine all three types in a single CSV using the full header below.
+
+#### Books
+
+```csv
+Title,Kind,Creator,Year,Genre,Format,Series,SeriesNumber,SeriesTotal,Pages,PagesRead,Status,Owned,Wishlist,Rating,Notes
+The Fellowship of the Ring,book,J. R. R. Tolkien,1954,Fantasy,Hardcover,The Lord of the Rings,1,3,423,120,in_progress,true,false,,Enjoying it
+The Two Towers,book,J. R. R. Tolkien,1954,Fantasy,Hardcover,The Lord of the Rings,2,3,352,0,planned,false,true,,
+```
+
+Goodreads: upload the original library export directly using **Goodreads export** or **Auto-detect**. Recognized fields include `Title`, `Author`, `Year Published`, `Number of Pages`, `Exclusive Shelf`, `My Rating`, `My Review`, `Binding` and `Owned Copies`. Book progress is calculated from total pages and pages read.
+
+#### Films
+
+```csv
+Title,Kind,Creator,Year,Genre,Format,Series,SeriesNumber,SeriesTotal,Status,Owned,Wishlist,Rating,Notes
+Arrival,film,Denis Villeneuve,2016,Science fiction,Blu-ray,,,,completed,true,false,5,Excellent
+Example film,film,,,,,,,,planned,false,true,,
+```
+
+Films use watch status only; no progress percentage or duration is required.
+
+#### Games
+
+```csv
+Title,Kind,Creator,Year,Genre,Format,Series,SeriesNumber,SeriesTotal,HoursPlayed,GameLengthHours,Status,Owned,Wishlist,Rating,Notes
+Hollow Knight,game,Team Cherry,2017,Metroidvania,Steam,,,,24.5,40,in_progress,true,false,,
+Outer Wilds,game,Mobius Digital,2019,Adventure,Steam,,,,12,25,in_progress,true,false,,
+Stardew Valley,game,ConcernedApe,2016,Farming,Steam,,,,82.5,,in_progress,true,false,,
+```
+
+Steam: convert screenshots or copied game lists to CSV first (for example with an OCR tool or AI). Select **Steam / game library** and use the shorter format below. The importer assumes the games are owned.
 
 ```csv
 Title,Hours Played,Game Length
-Example game,12.5,40
+Hollow Knight,24.5,40
+Outer Wilds,12,25
+Stardew Valley,82.5,
 ```
 
-Generic CSV can mix media types with the `Kind` column, or use the selected default. The importer supports columns such as `Title,Kind,Creator,Year,Status,Owned,Wishlist,Rating,Notes,Genre,Format,Series,SeriesNumber,SeriesTotal,Pages,PagesRead,HoursPlayed,GameLengthHours`.
+Playtime and estimated length are in hours, including decimal values. Leave the game length blank if unknown. Steam API exports with `playtime_forever` use minutes instead. Progress is calculated automatically when a length is available. Screenshots are not directly imported.
+
+#### Mixed-media CSV
+
+Use the full header to combine books, films and games in the same file. Leave fields that do not apply to a media type blank.
+
+```csv
+Title,Kind,Creator,Year,Status,Owned,Wishlist,Rating,Notes,Genre,Format,Series,SeriesNumber,SeriesTotal,Pages,PagesRead,HoursPlayed,GameLengthHours
+```
+
+| Field | Accepted values |
+| --- | --- |
+| `Kind` | `book`, `film`, `game` |
+| `Status` | `planned`, `in_progress`, `completed`, `paused`, `abandoned` |
+| `Owned`, `Wishlist` | `true` or `false` (also `yes`/`no`) |
+| `Rating` | Whole number 1–5, or blank (unrated) |
+| `Pages`, `PagesRead` | Whole numbers; pages read cannot exceed total pages |
+| `HoursPlayed`, `GameLengthHours` | Nonnegative hours played; estimated length must be positive or blank |
+| `SeriesNumber`, `SeriesTotal` | Positive whole numbers; require a series name |
+
+Use double quotes around values containing commas, line breaks or quotes (escape a quote by doubling it).
 
 ## Run with Docker
 
