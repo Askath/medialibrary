@@ -1,0 +1,18 @@
+namespace medialibrary
+
+fn editor(m: Media) -> str {
+    tpl_editor(TplEditor {
+        heading: if m.id.is_empty() { "Add media" } else { "Edit media" },
+        id: m.id.clone(),
+        kind_select: select("kind","Media type",m.kind,kinds()),
+        title: m.title.clone(), creator: m.creator.clone(), year: num(m.year),
+        genre: m.genre.clone(), format: m.format.clone(), series: m.series.clone(),
+        series_number: num(m.seriesNumber), series_total: num(m.seriesTotal),
+        status_select: select("status","Status",m.status,statuses()),
+        rating: num(m.rating), pages: num(m.pages), pages_read: num(m.pagesRead),
+        game_length: decimal(m.gameLengthHours), hours_played: decimal(m.hoursPlayed),
+        owned_check: check("owned","Owned",m.owned),
+        wishlist_check: check("wishlist","Shopping list",m.wishlist),
+        notes: m.notes.clone()
+    })
+}

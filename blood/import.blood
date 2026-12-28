@@ -1,0 +1,8 @@
+namespace medialibrary
+
+fn import_page() -> str {
+    tpl_import(TplImport {
+        source_select: select("source","Source","auto",[("auto","Auto detect"),("generic","Generic CSV"),("goodreads","Goodreads"),("steam","Steam")]),
+        kind_select: select("kind","Default media type","book",kinds())
+    })
+}

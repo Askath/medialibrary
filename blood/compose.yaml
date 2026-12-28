@@ -1,0 +1,13 @@
+services:
+  blood:
+    platform: linux/amd64
+    build:
+      context: .
+      dockerfile: blood/Dockerfile
+    environment:
+      API_URL: http://api:3000
+    ports:
+      - "127.0.0.1:${BLOOD_PORT:-8081}:8081"
+    depends_on:
+      - api
+    restart: unless-stopped

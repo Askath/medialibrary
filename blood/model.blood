@@ -1,0 +1,91 @@
+namespace medialibrary
+
+@derive(std.Json)
+struct Media {
+    id: str, kind: str, title: str, creator: str, year: Option<u64>,
+    series: str, seriesNumber: Option<u64>, seriesTotal: Option<u64>,
+    status: str, owned: bool, wishlist: bool, rating: Option<u64>,
+    notes: str, genre: str, format: str, progress: Option<f64>,
+    pages: Option<u64>, pagesRead: Option<u64>,
+    gameLengthHours: Option<f64>, hoursPlayed: Option<f64>,
+    createdAt: str, updatedAt: str
+}
+
+@derive(std.Json)
+struct Page {
+    items: Vec<Media>, view: str, query: str, kind: str,
+    status: str, ownership: str, sort: str, edit: str, error: str
+}
+
+fn blank(kind: str, wishlist: bool) -> Media {
+    Media { id: "", kind: kind.clone(), title: "", creator: "", year: .None,
+        series: "", seriesNumber: .None, seriesTotal: .None, status: "planned",
+        owned: false, wishlist, rating: .None, notes: "", genre: "", format: "",
+        progress: .None, pages: .None, pagesRead: .None,
+        gameLengthHours: .None, hoursPlayed: .None, createdAt: "", updatedAt: "" }
+}
+
+fn lower(s: str) -> str {
+    let out = s.clone()
+    // ASCII folding preserves the original UTF-8 bytes.
+    for i in 0..26 {
+        let a = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+        let b = "abcdefghijklmnopqrstuvwxyz"
+        out = out.replace(a[i..i+1], b[i..i+1])
+    }
+    out
+}
+
+fn visible(m: Media, p: Page) -> bool {
+    if p.view == "open" && (m.status == "completed" || m.status == "abandoned") { return false }
+    if p.view == "wishlist" && !m.wishlist { return false }
+    if p.view == "series" && m.series.is_empty() { return false }
+    if (p.view == "book" || p.view == "film" || p.view == "game") && m.kind != p.view { return false }
+    if p.kind != "all" && p.kind != m.kind { return false }
+    if p.status != "all" && p.status != m.status { return false }
+    if p.ownership == "owned" && !m.owned { return false }
+    if p.ownership == "missing" && m.owned { return false }
+    let q = lower(p.query.trim())
+    let searchable = lower("${m.title} ${m.creator} ${m.genre} ${m.series} ${m.notes} ${m.format} ${m.kind} ${m.year ?? 0}")
+    for word in q.split(" ") { if !searchable.contains(word) { return false } }
+    true
+}
+
+fn kind_label(k: str) -> str {
+    if k == "book" { "Book" } else if k == "film" { "Film" } else { "Game" }
+}
+fn status_label(s: str) -> str {
+    if s == "completed" { "Completed" } else if s == "in_progress" { "In progress" }
+    else if s == "paused" { "Paused" } else if s == "abandoned" { "Abandoned" } else { "Not started" }
+}
+
+fn missing(items: Vec<Media>, sample: Media) -> str {
+    let total = 0u64
+    let highest = 0u64
+    let owned: Vec<u64> = []
+    for m in items {
+        if m.kind == sample.kind && lower(m.series) == lower(sample.series) {
+            let v = m.seriesNumber ?? 0
+            if v > highest { highest = v }
+            let t = m.seriesTotal ?? 0
+            if t > total { total = t }
+            if m.owned && m.seriesNumber is .Some(n) && !owned.contains(n) { owned.push(n) }
+        }
+    }
+    if total == 0 { return "${owned.len()} volumes owned · total unknown" }
+    if highest > total { total = highest }
+    let numbers = ""
+    let count = 0u64
+    for n in 1..=total {
+        if !owned.contains(n) {
+            count += 1
+            if count <= 40 {
+                if !numbers.is_empty() { numbers.push(", ") }
+                numbers.push("$n")
+            }
+        }
+    }
+    if count == 0 { return "All $total numbered volumes owned" }
+    if count > 40 { numbers.push(" … and ${count - 40} more") }
+    "${total - count} / $total volumes owned · Missing: $numbers"
+}

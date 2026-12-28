@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/.angular
+**/dist
+blood/build
+blood/.blood
+
+blood/templates.generated.blood

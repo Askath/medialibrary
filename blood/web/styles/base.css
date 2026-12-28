@@ -1,0 +1,12 @@
+:root{--font-raven:"DM Sans Variable",system-ui,sans-serif;--font-display:"Cormorant Garamond Variable",Georgia,serif}
+*{box-sizing:border-box}
+html{background:var(--raven-bg);color:var(--raven-text);font-family:var(--font-raven)}
+body{margin:0;min-width:280px}
+h1,h2{font-family:var(--font-display);font-weight:600;margin:0}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--raven-focus);outline-offset:3px}
+[hidden]{display:none!important}
+label{display:grid;gap:.35rem;font-size:.82rem;font-weight:550;color:var(--raven-text-secondary)}
+input[type=checkbox]{accent-color:var(--raven-primary)}
+textarea{resize:vertical}
+.actions,.checks{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}

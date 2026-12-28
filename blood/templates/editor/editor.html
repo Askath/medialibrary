@@ -1,0 +1,36 @@
+<section class="rv-paper editor">
+  <h2>{{heading}}</h2>
+  <form id="editor" data-id="{{id}}">
+    <div class="fields">
+      {{{kind_select}}}
+      <label>Title<input class="rv-input" name="title" type="text" value="{{title}}" required maxlength="300"></label>
+      <label>Author / director / developer<input class="rv-input" name="creator" type="text" value="{{creator}}" maxlength="300"></label>
+      <label>Year<input class="rv-input" name="year" type="number" value="{{year}}" min="1" max="9999"></label>
+      <label>Genre<input class="rv-input" name="genre" type="text" value="{{genre}}" maxlength="300"></label>
+      <label>Format / platform<input class="rv-input" name="format" type="text" value="{{format}}" maxlength="200"></label>
+      <label>Series<input class="rv-input" name="series" type="text" value="{{series}}" maxlength="300"></label>
+      <label>Volume / part<input class="rv-input" name="seriesNumber" type="number" value="{{series_number}}" min="1" max="100000"></label>
+      <label>Total volumes / parts<input class="rv-input" name="seriesTotal" type="number" value="{{series_total}}" min="1" max="100000"></label>
+      {{{status_select}}}
+      <label>Rating (1–5)<input class="rv-input" name="rating" type="number" value="{{rating}}" min="1" max="5"></label>
+      <div data-kind="book" class="progress-fields">
+        <label>Total pages<input class="rv-input" name="pages" type="number" value="{{pages}}" min="1" max="1000000"></label>
+        <label>Pages read<input class="rv-input" name="pagesRead" type="number" value="{{pages_read}}" min="0" max="1000000"></label>
+      </div>
+      <div data-kind="game" class="progress-fields">
+        <label>Estimated game length (hours)<input class="rv-input" name="gameLengthHours" type="number" value="{{game_length}}" min="0.01" max="1000000" step="0.01"></label>
+        <label>Hours played<input class="rv-input" name="hoursPlayed" type="number" value="{{hours_played}}" min="0" max="1000000" step="0.01"></label>
+      </div>
+    </div>
+    <div class="checks">
+      {{{owned_check}}}
+      {{{wishlist_check}}}
+    </div>
+    <label>Notes / review<textarea class="rv-input" name="notes" maxlength="10000" rows="3">{{notes}}</textarea></label>
+    <p role="alert" id="editor-error" hidden></p>
+    <div class="actions">
+      <button class="rv-button" type="submit">Save</button>
+      <button class="rv-button rv-secondary" type="button" data-cancel>Cancel</button>
+    </div>
+  </form>
+</section>

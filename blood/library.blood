@@ -1,0 +1,79 @@
+namespace medialibrary
+
+fn detail(text: str) -> str { tpl_detail(TplDetail { text: text.clone() }) }
+
+fn card(m: Media) -> str {
+    let details = ""
+    if !m.series.is_empty() { details.push(detail("${m.series} · ${num(m.seriesNumber)} / ${num(m.seriesTotal)}")) }
+    if !m.format.is_empty() || !m.genre.is_empty() { details.push(detail("${m.genre} ${m.format}")) }
+    if m.rating is .Some(r) { details.push(tpl_rating(TplRating { rating: "$r" })) }
+    if m.kind == "book" && m.pages is .Some(pages) { details.push(detail("${m.pagesRead ?? 0} / $pages pages")) }
+    if m.kind == "game" && m.hoursPlayed is .Some(hours) { details.push(detail("$hours h played · ${decimal(m.gameLengthHours)} h estimated")) }
+    if m.kind != "film" && m.progress is .Some(progress) { details.push(tpl_progress(TplProgress { progress: "$progress" })) }
+    if !m.notes.is_empty() { details.push(tpl_notes(TplNotes { notes: m.notes.clone() })) }
+    tpl_card(TplCard {
+        kind: kind_label(m.kind), status: status_label(m.status),
+        title: m.title.clone(), creator: m.creator.clone(), year: num(m.year),
+        ownership: if m.owned { "Owned" } else { "Not owned" },
+        wanted: if m.wishlist { " · Shopping list" } else { "" },
+        details, id: m.id.clone()
+    })
+}
+
+fn library_results(items: Vec<Media>, p: Page) -> str {
+    if items.is_empty() { return tpl_empty() }
+    if p.view == "series" {
+        let out = ""
+        let seen: Vec<str> = []
+        for m in items {
+            let key = "${m.kind}:${lower(m.series)}"
+            if !seen.contains(key) {
+                seen.push(key)
+                let cards = ""
+                for n in items { if n.kind == m.kind && lower(n.series) == lower(m.series) { cards.push(card(n)) } }
+                out.push(tpl_series(TplSeries { title: m.series.clone(), missing: missing(p.items,m), cards }))
+            }
+        }
+        return out
+    }
+    let cards = ""
+    for m in items { cards.push(card(m)) }
+    tpl_grid(TplGrid { cards })
+}
+
+fn library_page(p: Page) -> str {
+    let form = ""
+    if p.edit == "new" {
+        let k = if p.view == "film" || p.view == "game" { p.view.clone() } else { "book" }
+        form = editor(blank(k,p.view == "wishlist"))
+    } else {
+        for m in p.items { if m.id == p.edit { form = editor(m) } }
+    }
+    let items: Vec<Media> = []
+    let owned = 0u64
+    let progress = 0u64
+    let completed = 0u64
+    for m in p.items {
+        if visible(m,p) {
+            items.push(m.clone())
+            if m.owned { owned += 1 }
+            if m.status == "in_progress" { progress += 1 }
+            if m.status == "completed" { completed += 1 }
+        }
+    }
+    if p.sort == "title" { items.sort_by({ a,b => lower(a.title).cmp(lower(b.title)) }) }
+    else if p.sort == "rating" { items.sort_by({ a,b => (b.rating ?? 0).cmp(a.rating ?? 0) }) }
+    else { items.sort_by({ a,b => b.updatedAt.cmp(a.updatedAt) }) }
+    let ks: Vec<(str,str)> = [("all","All media"),("book","Book"),("film","Film"),("game","Game")]
+    let ss: Vec<(str,str)> = [("all","All statuses")]
+    for s in statuses() { ss.push(s.clone()) }
+    tpl_library(TplLibrary {
+        editor: form, total: "${items.len()}", owned: "$owned", progress: "$progress", completed: "$completed",
+        view: p.view.clone(), query: p.query.clone(),
+        kind_filter: select("kind","Media type",p.kind,ks),
+        status_filter: select("status","Status",p.status,ss),
+        ownership_filter: select("ownership","Ownership",p.ownership,[("all","Any"),("owned","Owned"),("missing","Not owned")]),
+        sort_filter: select("sort","Sort by",p.sort,[("recent","Recent updates"),("title","Title"),("rating","Rating")]),
+        results: library_results(items,p)
+    })
+}

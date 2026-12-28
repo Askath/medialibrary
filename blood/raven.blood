@@ -1,0 +1,32 @@
+namespace medialibrary
+
+// Generated template functions escape ordinary text and attribute slots.
+fn esc(s: str) -> str {
+    s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
+}
+
+fn option(value: str, label: str, current: str) -> str {
+    let selected = if value == current { " selected" } else { "" }
+    tpl_option(TplOption { value: value.clone(), label: label.clone(), selected })
+}
+
+fn select(name: str, label: str, current: str, options: Vec<(str,str)>) -> str {
+    let rendered = ""
+    for pair in options { rendered.push(option(pair.0, pair.1, current)) }
+    tpl_select(TplSelect { name: name.clone(), label: label.clone(), options: rendered })
+}
+
+fn num(n: Option<u64>) -> str { if n is .Some(v) { "$v" } else { "" } }
+fn decimal(n: Option<f64>) -> str { if n is .Some(v) { "$v" } else { "" } }
+fn check(name: str, label: str, value: bool) -> str {
+    let checked = if value { " checked" } else { "" }
+    tpl_check(TplCheck { name: name.clone(), label: label.clone(), checked })
+}
+fn statuses() -> Vec<(str,str)> {
+    [("planned","Not started"),("in_progress","In progress"),("completed","Completed"),("paused","Paused"),("abandoned","Abandoned")]
+}
+fn kinds() -> Vec<(str,str)> { [("book","Book"),("film","Film"),("game","Game")] }
+fn nav(view: str, current: str, label: str, icon: str) -> str {
+    let active = if view == current { " class=\"current\" aria-current=\"page\"" } else { "" }
+    tpl_nav_link(TplNavLink { view: view.clone(), active, label: label.clone(), icon: icon.clone() })
+}

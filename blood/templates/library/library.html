@@ -1,0 +1,20 @@
+{{{editor}}}
+<div class="summary">
+  <div class="rv-paper">Entries<strong>{{total}}</strong></div>
+  <div class="rv-paper">Owned<strong>{{owned}}</strong></div>
+  <div class="rv-paper">In progress<strong>{{progress}}</strong></div>
+  <div class="rv-paper">Completed<strong>{{completed}}</strong></div>
+</div>
+<form class="rv-paper filters" role="search" method="get">
+  <input type="hidden" name="view" value="{{view}}">
+  <label>Search
+    <input class="rv-input" name="query" type="search" value="{{query}}" placeholder="Title, creator, genre, series…">
+  </label>
+  {{{kind_filter}}}
+  {{{status_filter}}}
+  {{{ownership_filter}}}
+  {{{sort_filter}}}
+  <button class="rv-button">Apply</button>
+  <a href="/?view={{view}}">Clear</a>
+</form>
+{{{results}}}

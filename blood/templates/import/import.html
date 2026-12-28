@@ -1,0 +1,18 @@
+<section class="rv-paper editor">
+  <h2>Import your collection</h2>
+  <p>Paste a CSV from Goodreads, Steam, or a spreadsheet. Preview entries before importing.</p>
+  <form id="import-form">
+    <div class="fields">
+      {{{source_select}}}
+      {{{kind_select}}}
+      <label>CSV file<input class="rv-input" type="file" id="csv-file" accept=".csv,.tsv,text/csv"></label>
+    </div>
+    <label>CSV text<textarea class="rv-input" id="csv-text" rows="8" placeholder="title,kind,status"></textarea></label>
+    <div class="actions">
+      <button class="rv-button" type="submit">Preview</button>
+      <button class="rv-button rv-secondary" id="import-confirm" type="button" disabled>Import valid rows</button>
+    </div>
+  </form>
+  <p id="import-message" role="status"></p>
+  <div id="preview"></div>
+</section>
